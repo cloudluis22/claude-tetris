@@ -7,6 +7,10 @@ on:
 jobs:
   triage:
     if: github.event.sender.type != 'Bot'
+    # Evita ejecuciones en paralelo (y comentarios duplicados) sobre el mismo issue
+    concurrency:
+      group: claude-triage-${{ github.event.issue.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,6 +37,7 @@ jobs:
 
             1. Lee el contenido completo del issue:
                `gh issue view ${{ github.event.issue.number }}`
+               `gh issue view ${{ github.event.issue.number }} --comments`
 
             2. Revisa los labels ya existentes en el repo:
                `gh label list`
@@ -40,7 +45,7 @@ jobs:
             3. Asigna entre 1 y 4 labels apropiados al issue:
                `gh issue edit ${{ github.event.issue.number }} --add-label "<label>"`
                Categorías sugeridas: bug, feature, enhancement, question, documentation,
-               ui, gameplay, performance, refactor, good-first-issue, priority/high, priority/medium, priority/low.
+               ui, gameplay, performance, refactor, good first issue, priority/high, priority/medium, priority/low.
                Si un label necesario no existe, créalo primero:
                `gh label create "<name>" --color <hex> --description "<descripción>"`
 
@@ -80,5 +85,7 @@ jobs:
             Notas importantes:
             - Si el issue es ambiguo o le falta información, pídela en el comentario en lugar de inventar.
             - Si ya existe un comentario previo de diagnóstico de Claude (caso de issue editado),
-              edita ese comentario en lugar de crear uno nuevo para no duplicar.
+              edita ese comentario en lugar de crear uno nuevo para no duplicar:
+              `gh issue comment ${{ github.event.issue.number }} --edit-last --body "<contenido>"`
+            - Al re-analizar un issue editado, quita los labels que ya no apliquen con `--remove-label`.
             - Sé técnico y preciso: este diagnóstico será usado directamente como base para implementar la solución.
