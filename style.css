@@ -97,6 +97,19 @@ body {
   margin: 0;
 }
 
+.credits {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  text-align: center;
+  color: #7aa2f7;
+  letter-spacing: 1px;
+  line-height: 1.6;
+}
+
+.credits p {
+  margin: 0;
+}
+
 .game-container {
   display: flex;
   gap: 20px;
